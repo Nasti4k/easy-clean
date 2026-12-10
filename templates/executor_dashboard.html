@@ -1,0 +1,340 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <!-- ЭТОТ ТЕГ ВАЖЕН ДЛЯ АДАПТИВНОСТИ НА ТЕЛЕФОНЕ -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/globals.css')}}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css')}}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='apple-touch-icon.png')}}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png')}}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='favicon-16x16.png')}}">
+    <link rel="manifest" href="{{ url_for('static', filename='site.webmanifest')}}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    <script>
+        // Конфигурация Firebase приходит из переменных окружения (.env)
+        const firebaseConfig = {{ firebase_config|tojson }};
+        const chatEnabled = {{ 'true' if chat_enabled else 'false' }};
+
+        if (chatEnabled) {
+            firebase.initializeApp(firebaseConfig);
+        }
+        const database = chatEnabled ? firebase.database() : null;
+    </script>
+</head>
+<body>    <div class="mobile">
+              <header class="frame-3">
+                  <div class="text-wrapper-2">Easy clean</div>
+                  <a href="{{ url_for('profile1') }}">
+                      <img class="free-icon-profile"
+                           src="{{ url_for('static', filename=session.get('executor_avatar', 'image/free-icon-profile-3135715.png')) }}"
+                           style="width: 48px; height: 48px; border-radius: 50%; object-fit: cover; border: 3px solid #e2e8f0;">
+                  </a>
+              </header>
+    <nav class="frame-2">
+    </nav>
+    <div class="group">
+        <div class="rectangle">
+
+            <div class="logo-button-wrapper">
+                <div class="conter-block">
+
+
+                    <div class="conter">
+                        <div class="wrapper-4">
+                            <div class="form-wrapper-1">
+                                <div action="#" id="tasks-container">
+                                    <p class="text-on-task">Доступные задания</p>
+                                    {% if tasks %}
+                                    {% for task in tasks %}
+                                    <div class="task-item priority-{{ task[3] if task[3] else '3' }}">
+                                        <div class="task-content">
+                                            <strong>Описание задания:</strong>
+                                            <div style="margin-bottom: 8px;">{{ task[1] }}</div>
+                                            <strong>Срок выполнения:</strong>
+                                            <div>{{ task[2] }}</div>
+                                            <div class="priority-badge">
+                                                Приоритет:
+                                                {% if task[3] == 1 %}
+                                                <span class="priority-high">Срочное</span>
+                                                {% elif task[3] == 2 %}
+                                                <span class="priority-medium">Средней срочности</span>
+                                                {% else %}
+                                                <span class="priority-low">Не срочное</span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        <button type="button" class="move-to-progress" data-task-id="{{ task[0] }}">
+                                            выполнить
+                                        </button>
+                                    </div>
+                                    {% endfor %}
+                                    {% else %}
+                                    <div class="no-tasks">
+                                        Заданий пока нет
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+
+                    </div>
+
+                    <div class="conter">
+                        <div class="wrapper-4">
+                            <div class="form-wrapper">
+                                <div action="#" id="tasks-container">
+                                    <p class="text-on-task">Задания в процессе</p>
+                                    {% if in_progress_tasks %}
+                                    
+                                    {% for task in in_progress_tasks %}
+                                    <div class="task-item in-progress priority-{{ task[3] if task[3] else '3' }}">
+                                        <div class="task-content">
+                                            <strong>Описание задания:</strong>
+                                            <div style="margin-bottom: 8px;">{{ task[1] }}</div>
+                                            <strong>Срок выполнения:</strong>
+                                            <div>{{ task[2] }}</div>
+                                            <div class="priority-badge">
+                                                Приоритет:
+                                                {% if task[3] == 1 %}
+                                                <span class="priority-high">Срочное</span>
+                                                {% elif task[3] == 2 %}
+                                                <span class="priority-medium">Средней срочности</span>
+                                                {% else %}
+                                                <span class="priority-low">Не срочное</span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        <button type="button" class="complete-task" data-progress-id="{{ task[0] }}">
+                                            готово
+                                        </button>
+                                    </div>
+                                    {% endfor %}
+                                    {% else %}
+                                    <div class="no-tasks">
+                                        Нет заданий в процессе
+                                    </div>
+                                    {% endif %}
+
+
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <a href="{{ url_for('arhiveisp') }}">
+                            <div style="display: flex; justify-content: center; align-items: center;">
+                                <div class="wrap">
+                                    <i class="fa fa-folder-open" aria-hidden="true" style="margin-right: 10px; color: #2d3748;font-size:25px;">
+
+                                    </i>
+                                    <p class="text-wrap">Архив</p>
+
+                                </div>
+                            </div>
+                        </a>
+                        <div class="centr">
+                            <div class="pozic-11">
+                                <button type="button" class="rectangle-4" onClick="window.location.reload();">
+                                    <div class="text-1">обновить</div>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="conter">
+                            <div class="wrapper-4" style="margin-top:10px;">
+                                <div class="form-wrapper">
+                                    <p class="text-on-task">
+                                        <i class="fas fa-comment"></i> Чат с компанией
+                                    </p>
+                                    <div id="executorChat" style="height: 300px; overflow-y: auto; padding: 10px; background: #f8fafc; border-radius: var(--radius-md);">
+                                        <!-- Сообщения будут загружаться сюда -->
+                                    </div>
+                                    <div style="display: flex; gap: 10px; margin-top: 10px;">
+                                        <input type="text" id="executorMessageInput" class="chat-input" placeholder="Введите сообщение..." style="flex: 1;border-radius:20px;border-color:darkblue;">
+                                        <button id="executorSendButton" class="rectangle-3" style="padding: 10px 20px;">
+                                            <i class="fas fa-paper-plane"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>  
+                    </div>
+                    
+                </div>
+
+                </div> 
+
+        </div>
+    </div>
+    <script>
+    // Firebase уже инициализирован глобально выше!
+
+    $(document).ready(function () {
+        // Обработчик перемещения задания в процесс
+        $(document).on('click', '.move-to-progress', function () {
+            var taskId = $(this).data('task-id');
+            $.ajax({
+                url: '/move_to_progress/' + taskId,
+                type: 'POST',
+                success: function (response) {
+                    if (response.success) {
+                        location.reload();
+                    } else {
+                        alert('Ошибка: ' + response.error);
+                    }
+                },
+                error: function () {
+                    alert('Ошибка при начале выполнения задания');
+                }
+            });
+        });
+
+        // Обработчик завершения задания
+        $(document).on('click', '.complete-task', function () {
+            var progressId = $(this).data('progress-id');
+            $.ajax({
+                url: '/complete_task/' + progressId,
+                type: 'POST',
+                success: function (response) {
+                    if (response.success) {
+                        location.reload();
+                    } else {
+                        alert('Ошибка: ' + response.error);
+                    }
+                },
+                error: function () {
+                    alert('Ошибка при завершении задания');
+                }
+            });
+        });
+
+        // Firebase для исполнителя
+        const executorCompanyId = "{{ corporation_id if corporation_id else '' }}";
+        const executorRealId = "{{ executor_id if executor_id else '' }}";
+
+        console.log('Executor Company ID:', executorCompanyId);
+        console.log('Executor Real ID:', executorRealId);
+
+        if (!executorCompanyId) {
+            console.log('Исполнитель не привязан к компании');
+            $('#executorChat').html('<div style="text-align: center; padding: 20px; color: var(--text-muted);">Вы не привязаны к компании</div>');
+            return;
+        }
+
+        if (!chatEnabled) {
+            $('#executorChat').html('<div style="text-align: center; padding: 20px; color: var(--text-muted);">Чат не настроен</div>');
+            $('#executorMessageInput, #executorSendButton').prop('disabled', true);
+            return;
+        }
+
+        // Уникальный ID чата (компания + исполнитель)
+        const chatId = `chat_${executorCompanyId}_${executorRealId}`;
+        console.log('Chat ID:', chatId);
+
+        // Ссылка на сообщения в Firebase (используем глобальную database)
+        const messagesRef = database.ref('messages/' + chatId);
+
+        // Очищаем чат перед загрузкой
+        $('#executorChat').empty();
+
+        // Отключаем предыдущие подписки
+        messagesRef.off();
+
+        // Загрузка сообщений для исполнителя
+        messagesRef.on('child_added', (snapshot) => {
+            const message = snapshot.val();
+            displayMessage(message, snapshot.key);
+        });
+
+        // Загружаем последние 50 сообщений
+        messagesRef.limitToLast(50).once('value', (snapshot) => {
+            $('#executorChat').empty();
+            snapshot.forEach((childSnapshot) => {
+                displayMessage(childSnapshot.val(), childSnapshot.key);
+            });
+        });
+
+        function displayMessage(message, messageId) {
+            const chatDiv = $('#executorChat');
+            const time = new Date(message.timestamp).toLocaleTimeString('ru-RU', {
+                hour: '2-digit',
+                minute: '2-digit'
+            });
+
+            // Определяем стиль в зависимости от отправителя
+            let bubbleStyle, alignStyle, radiusStyle;
+
+            if (message.sender === 'executor') {
+                // Сообщение от исполнителя (справа, синее)
+                bubbleStyle = 'background: var(--primary-gradient); color: white; margin-left: auto;';
+                alignStyle = 'align-items: flex-end;';
+                radiusStyle = 'border-bottom-right-radius: 4px;';
+            } else {
+                // Сообщение от компании (слева, белое)
+                bubbleStyle = 'background: white; border: 1px solid var(--light-border);';
+                alignStyle = 'align-items: flex-start;';
+                radiusStyle = 'border-bottom-left-radius: 4px;';
+            }
+
+            const messageHtml = `
+                <div class="message" style="margin-bottom: 15px; display: flex; flex-direction: column; ${alignStyle}">
+                    <div class="message-bubble" style="${bubbleStyle} max-width: 80%; padding: 10px 15px; border-radius: 18px; ${radiusStyle}">
+                        ${escapeHtml(message.text)}
+                        <div style="font-size: 10px; opacity: 0.7; margin-top: 5px; text-align: right;">${time}</div>
+                    </div>
+                </div>
+            `;
+
+            chatDiv.append(messageHtml);
+            chatDiv.scrollTop(chatDiv[0].scrollHeight);
+        }
+
+        // Отправка сообщения от исполнителя
+        $('#executorSendButton').click(sendMessage);
+        $('#executorMessageInput').keypress(function (e) {
+            if (e.which == 13) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        function sendMessage() {
+            const text = $('#executorMessageInput').val().trim();
+            if (!text) return;
+
+            if (!executorCompanyId) {
+                alert('Вы не привязаны к компании');
+                return;
+            }
+
+            const message = {
+                text: text,
+                sender: 'executor',
+                senderId: executorRealId,
+                senderName: {{ executor_name|tojson }},
+                timestamp: Date.now(),
+                read: false
+            };
+
+            console.log('Sending message:', message);
+
+            messagesRef.push(message)
+                .then(() => {
+                    console.log('Message sent successfully');
+                    $('#executorMessageInput').val('');
+                })
+                .catch((error) => {
+                    console.error('Error sending message:', error);
+                    alert('Ошибка при отправке сообщения');
+                });
+        }
+    });
+    </script>
+</div>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,56 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/globals.css')}}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css')}}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='apple-touch-icon.png')}}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png')}}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='favicon-16x16.png')}}">
+    <link rel="manifest" href="{{ url_for('static', filename='site.webmanifest')}}">
+</head>
+<body>
+    <div class="mobile">
+        <header class="frame-3">
+            <div class="text-wrapper-2">Easy clean</div>
+            <a href="">
+                <img class="free-icon-profile" src="{{ url_for('static', filename='image/free-icon-profile-3135715.png')}}" />
+            </a>
+        </header>
+        <nav class="frame-2">
+        </nav>
+        <div class="group">
+            <div class="rectangle">
+                <div class="logo-button-wrapper">
+                    <!--контент на голубом фоне-->
+                    <div class="wrapper">
+                        <!--Шапка формы регистрации-->
+                        <div class="title-1">
+                            Выберете роль
+                        </div>
+                        <form action="#" method="post">
+                            <!--кнопка организация-->
+                                <div class="pozic-2">
+                                    <button type="submit" name="role" value="1" class="rectangle-2">
+                                        <div class="text-2">Организация</div>
+                                    </button>
+                                </div>
+                            <!--кнопка исполнитель-->
+                                <div class="pozic-21">
+                                    <button type="submit" name="role" value="2" class="rectangle-2">
+                                        <div class="text-2">Исполнитель</div>
+                                    </button>
+                                </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+               <footer>
+            <div class="frame"></div>
+        </footer>
+    </div>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

@@ -1,0 +1,102 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/globals.css')}}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css')}}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='apple-touch-icon.png')}}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png')}}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='favicon-16x16.png')}}">
+    <link rel="manifest" href="{{ url_for('static', filename='site.webmanifest')}}">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+</head>
+<body>    <div class="mobile">
+              <header class="frame-3">
+                  <div class="text-wrapper-2">Easy clean</div>
+                  <a href="{{ url_for('proforg') }}">
+                      <img class="free-icon-profile"
+                           src="{{ url_for('static', filename=session.get('company_avatar', 'image/free-icon-profile-3135715.png')) }}"
+                           style="width: 48px; height: 48px; border-radius: 50%; object-fit: cover;">
+                  </a>
+              </header>
+    <div class="group">
+        <div class="rectangle">
+            <div class="logo-button-wrapper">
+                <div class="conter">
+                    <div class="wrapper-arx">
+                        <div class="form-wrapper-arx">
+                            <div action="#" id="archive-container">
+                                <p class="text-arx">Архив выполненных заданий</p>
+                                <div class="container">
+                                    {% if archived_tasks %}
+                                    {% for task in archived_tasks %}
+                                    <div class="task-item archived-task">
+                                        <div class="task-content">
+                                            <strong>Описание задания:</strong>
+                                            <div style="margin-bottom: 4px;">{{ task.notes }}</div>
+                                            <strong>Срок выполнения:</strong>
+                                            <div style="margin-bottom: 4px;">{{ task.date }}</div>
+                                            
+                                        </div>
+                                        <button type="button" class="delete-from-archive" data-archive-id="{{ task.archive_id }}">
+                                            удалить
+                                        </button>
+                                    </div>
+                                    {% endfor %}
+                                    {% else %}
+                                    <div class="no-tasks">
+                                        Архив пуст
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <a href="{{ url_for('maincomp') }}">
+                    <div class="pozic-1">
+                        <button type="button" class="rectangle-arx">
+                            <div class="text-1">выход</div>
+                        </button>
+                    </div>
+                </a>
+            </div>
+        </div>
+    </div>
+    <script>
+        $(document).ready(function () {
+            function refreshTasks() {
+                $.ajax({
+                    url: '{{ url_for("arhive") }}',
+                    type: 'GET',
+                    success: function (data) {
+                        location.reload();
+                    }
+                });
+            }
+            $(document).on('click', '.delete-from-archive', function () {
+                var archiveId = $(this).data('archive-id');
+               
+                    $.ajax({
+                        url: '/delete_from_archive/' + archiveId,
+                        type: 'DELETE',
+                        success: function (response) {
+                            if (response.success) {
+                                refreshTasks();
+                            } else {
+                                alert('Ошибка при удалении задания');
+                            }
+                        },
+                        error: function () {
+                            alert('Ошибка при удалении задания');
+                        }
+                    });
+                
+            });
+        });
+    </script>
+</div>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

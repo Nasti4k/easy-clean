@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Easy Clean — ошибка {{ code }}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/globals.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png') }}">
+    <style>
+        .error-page {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background: var(--light-secondary);
+        }
+        .error-card {
+            max-width: 520px;
+            width: 100%;
+            background: #fff;
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow-lg);
+            padding: 40px 32px;
+            text-align: center;
+        }
+        .error-code {
+            font-size: 72px;
+            font-weight: 700;
+            color: #4299e1;
+            line-height: 1;
+            margin-bottom: 16px;
+        }
+        .error-card h1 {
+            font-size: 22px;
+            margin: 0 0 12px;
+        }
+        .error-card p {
+            color: var(--text-muted);
+            margin: 0 0 24px;
+        }
+        .error-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .error-actions a {
+            text-decoration: none;
+            color: #fff;
+            background: var(--primary-gradient);
+            padding: 12px 24px;
+            border-radius: var(--radius-md);
+            font-weight: 600;
+        }
+        .error-actions a.secondary {
+            background: var(--light-card);
+            color: var(--text-primary);
+        }
+    </style>
+</head>
+<body>
+    <main class="error-page">
+        <div class="error-card">
+            <div class="error-code">{{ code }}</div>
+            <h1>{{ message }}</h1>
+            <p>Если ошибка повторяется, вернитесь на главную страницу и попробуйте ещё раз.</p>
+            <div class="error-actions">
+                <a href="{{ url_for('index') }}">На главную</a>
+                <a class="secondary" href="{{ url_for('enter') }}">Войти</a>
+            </div>
+        </div>
+    </main>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

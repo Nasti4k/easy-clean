@@ -1,0 +1,115 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/globals.css')}}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css')}}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='apple-touch-icon.png')}}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png')}}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='favicon-16x16.png')}}">
+    <link rel="manifest" href="{{ url_for('static', filename='site.webmanifest')}}">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+</head>
+<body>
+    <div class="mobile">
+        <header class="frame-3">
+            <div class="text-wrapper-2">Easy clean</div>
+            <a href="{{ url_for('proforg') }}">
+                <img class="free-icon-profile"
+                     src="{{ url_for('static', filename=session.get('company_avatar', 'image/free-icon-profile-3135715.png')) }}"
+                     style="width: 48px; height: 48px; border-radius: 50%; object-fit: cover;">
+            </a>
+        </header>
+        <nav class="frame-2">
+        </nav>
+        <div class="group">
+            <div class="rectangle">
+                <div class="logo-button-wrapper" style="gap:10px;">
+                    <div class="tecsttask">
+                        Добавление задания
+                    </div>
+                    <!--контент на маленьком фоне-->
+                    <div class="wrapper-2">
+                        <!--данные основной регистрации-->
+                        <form id="taskForm" method="post">
+                            <div class="field-1">
+                                <textarea class="textarea-2" rows="3" name="notes" required></textarea>
+                                <label class="top-text text-4">Описание задания</label>
+                            </div>
+
+                            <div class="field-1">
+
+                                <textarea class="textarea-2" rows="3" name="date" required></textarea>
+                                <label class="text-4 top-text">Сроки выполнения</label>
+                            </div>
+                            <!-- Выбор приоритета -->
+                            
+                            <div class="field-1">
+                                <label class="text-4">Приоритет</label>
+                                <div class="priority-selector">
+                                    <input type="radio" name="priority" id="priority-high" value="1">
+                                    <label for="priority-high" class="priority-option high" onclick="selectPriority(this, '1')">
+                                        Срочное
+                                    </label>
+
+                                    <input type="radio" name="priority" id="priority-medium" value="2" checked>
+                                    <label for="priority-medium" class="priority-option medium selected" onclick="selectPriority(this, '2')">
+                                        Средней срочности
+                                    </label>
+
+                                    <input type="radio" name="priority" id="priority-low" value="3">
+                                    <label for="priority-low" class="priority-option low" onclick="selectPriority(this, '3')">
+                                        Не срочное
+                                    </label>
+                                </div>
+                            </div>
+                            <div class="pozic-1">
+                                <button id="btnAdd" type="submit" class="rectangle-3-2">
+                                    <div class="text-1">добавить</div>
+                                </button>
+                            </div>
+
+                        </form>
+                    </div>
+                    <!--кнопка выход-->
+                    
+                        <a href="{{ url_for('maincomp') }}">
+                            
+                                <div class="pozic-1">
+                                    <button id="btnJustGo" type="button" class="rectangle-3-2">
+                                        <div class="text-1">назад</div>
+                                    </button>
+                                </div>
+                            
+                        </a>
+                    
+                </div>
+            </div>
+        </div>
+        <footer>
+            <div class="frame"></div>
+        </footer>
+    </div>
+    <script>
+        function selectPriority(element, value) {
+            // Убираем selected у всех опций
+            document.querySelectorAll('.priority-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+
+            // Добавляем selected выбранной опции
+            element.classList.add('selected');
+
+            // Отмечаем соответствующий radio
+            document.getElementById('priority-' +
+                (value === '1' ? 'high' : value === '2' ? 'medium' : 'low')).checked = true;
+        }
+
+        document.getElementById('taskForm').addEventListener('submit', function (e) {
+            // Форма сама отправится через POST, Flask обработает и перенаправит
+        });
+    </script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

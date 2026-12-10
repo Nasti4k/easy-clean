@@ -1,0 +1,260 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/globals.css')}}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css')}}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='apple-touch-icon.png')}}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png')}}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='favicon-16x16.png')}}">
+    <link rel="manifest" href="{{ url_for('static', filename='site.webmanifest')}}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="mobile">
+        <header class="frame-3">
+            <div class="text-wrapper-2">Easy clean</div>
+        </header>
+        <nav class="frame-2"></nav>
+        <div class="group">
+            <div class="rectangle">
+                <div class="logo-button-wrapper">
+
+                    <!-- Сообщения об успехе/ошибке -->
+                    {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                    {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                    {% endif %}
+                    {% endwith %}
+                    <div class="avatar-section" style="text-align: center; margin-top: 20px;">
+                        <img src="{{ url_for('static', filename=avatar) }}"
+                             style="width: 200px; height: 200px; border-radius: 50%; object-fit: cover; border: 3px solid #4299e1;">
+
+                        {% if edit_mode %}
+                        <form method="POST" action="{{ url_for('upload_executor_avatar') }}" enctype="multipart/form-data" style="margin-top: 10px;">
+                            <!-- Скрываем стандартный input -->
+                            <input type="file" name="avatar" id="avatarInput" accept="image/*" required>
+
+                            <!-- Кастомная кнопка, которая вызывает стандартный input -->
+                            <label for="avatarInput" class="custom-file-upload">
+                                <i class="fas fa-camera" style="margin-right: 8px;"></i>
+                                Выбрать фото
+                            </label>
+
+                            <button type="submit" class="btn-primary" style="padding: 8px 15px; font-size: 12px; margin-left: 10px;">Загрузить</button>
+                        </form>
+                        {% endif %}
+                    </div>
+                    <!--контент на маленьком фоне-->
+                    <div class="wrapper-1">
+                        <!-- Форма редактирования профиля -->
+                        <form method="POST" action="{{ url_for('update_executor_profile') }}">
+                            <!--форма поля ввода ФИО-->
+                            <div class="field-1">
+
+                                <textarea class="textarea-dop" style="padding-top:16px;" name="name" rows="3" {% if not edit_mode %}readonly{% endif %}>{{ inf[0] if inf else '' }}</textarea>
+                                <label class="text-4 top-text">ФИО</label>
+                            </div>
+
+                            <!--форма поля телефона-->
+                            <div class="field-1">
+
+                                <textarea class="textarea-dop" style="padding-top:16px;" name="phone" rows="3" {% if not edit_mode %}readonly{% endif %}>{{ inf[1] if inf else '' }}</textarea>
+                                <label class="text-4 top-text">Телефон</label>
+                            </div>
+
+                            {% if has_company %}
+                            <div class="field-1" style="position: relative;">
+                                <div style="position: relative;
+                                    border: 2px solid #e2e8f0;
+                                    border-radius: 12px;
+                                    background: #f8fafc;
+                                    height: 80px;
+                                    display: flex;
+                                    align-items: center;
+                                    padding-left: 60px;
+                                    padding-right: 10px;">
+                                    <div style="font-size: 16px; font-weight: 500; line-height: 1.5;">{{ company_name }}</div>
+                                    <img src="{{ url_for('static', filename=company_avatar or 'image/free-icon-profile-3135715.png') }}"
+                                         style="position: absolute;
+                                            left: 12px;
+                                            top: 50%;
+                                            transform: translateY(-50%);
+                                            width: 40px;
+                                            height: 40px;
+                                            border-radius: 50%;
+                                            object-fit: cover;">
+                                </div>
+                                <label class="text-4 top-text">Текущая компания</label>
+                                <button type="button" id="leaveCompanyBtn" class="btn-danger" style=" right: 10px; bottom: 10px;">Уйти</button>
+                            </div>
+                            {% endif %}
+
+                            <!-- Кнопки действий -->
+                            <div style="display: flex; gap: 10px; justify-content: center; margin: 5px;">
+                                {% if not edit_mode %}
+                                <a href="{{ url_for('profile1', edit=1) }}" class="btn-primary">Редактировать</a>
+                                {% else %}
+                                <button type="submit" class="btn-primary">Сохранить</button>
+                                <a href="{{ url_for('profile1') }}" class="btn-secondary">Отмена</a>
+                                {% endif %}
+                            </div>
+                        </form>
+
+                        <div class="text-prof-exit">
+                            <a href="{{ url_for('logout') }}" class="btn-secondary">Выйти из профиля</a>
+                        </div>
+
+
+
+                    </div>
+                    <!--кнопка назад-->
+                    <div class="exit-but">
+                        <a href="{{ url_for('mainex') }}">
+                            <button type="button" class="rectangle-prof">
+                                <div>назад</div>
+                            </button>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const leaveBtn = document.getElementById('leaveCompanyBtn');
+            if (leaveBtn) {
+                leaveBtn.addEventListener('click', function () {
+                    if (confirm('Вы уверены, что хотите покинуть компанию?')) {
+                        fetch('/leave_company', {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/json',
+                            },
+                        })
+                            .then(response => response.json())
+                            .then(data => {
+                                if (data.success) {
+                                    alert('Вы успешно покинули компанию');
+                                    location.reload();
+                                } else {
+                                    alert('Ошибка: ' + data.error);
+                                }
+                            })
+                            .catch(error => {
+                                console.error('Error:', error);
+                                alert('Произошла ошибка');
+                            });
+                    }
+                });
+            }
+        });
+    </script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const avatarInput = document.getElementById('avatarInput');
+            const avatarPreview = document.querySelector('.avatar-section img');
+
+            if (avatarInput && avatarPreview) {
+                avatarInput.addEventListener('change', function (e) {
+                    const file = e.target.files[0];
+                    if (file) {
+                        const reader = new FileReader();
+                        reader.onload = function (event) {
+                            avatarPreview.src = event.target.result;
+                        };
+                        reader.readAsDataURL(file);
+                    }
+                });
+            }
+        });
+    </script>
+
+    <style>
+        .btn-primary, .btn-secondary {
+            padding: 10px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            text-decoration: none;
+            display: inline-block;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background-color: #3643cf;
+            color: white;
+            border-radius: 12px;
+            font-size: 17px;
+            font-weight: 600;
+        }
+
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+            margin-bottom: 7px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .btn-danger {
+            right: 5px;
+            top: 30px;
+            background-color: #dc3545;
+            color: white;
+            border: none;
+            padding: 7px 10px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .alert {
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+        }
+
+        .alert-error {
+            background-color: #f8d7da;
+            color: #721c24;
+        }
+
+        .field-1 {
+            margin-bottom: 0px;
+        }
+
+        .textarea-dop {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 12px;
+            box-sizing: border-box;
+            margin-bottom: 14px;
+        }
+        /* Скрываем стандартный input file */
+        #avatarInput {
+            display: none;
+        }
+
+        /* Стили для кастомной кнопки */
+        .custom-file-upload {
+            background: linear-gradient(135deg, #4a90e2 0%, #2c6cb0 100%);
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-block;
+            margin-top: 10px;
+        }
+    </style>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

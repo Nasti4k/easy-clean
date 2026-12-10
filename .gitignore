@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Окружение и секреты
+.venv/
+venv/
+env/
+.env
+instance/
+*.log
+
+# IDE / ОС
+.vs/
+.vscode/
+.idea/
+Thumbs.db
+desktop.ini
+
+# Загруженные пользователями файлы (личные данные не коммитим)
+static/uploads/*
+!static/uploads/.gitkeep
+
+# Служебные файлы
+.DS_Store

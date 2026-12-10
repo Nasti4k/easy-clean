@@ -1,0 +1,82 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/globals.css')}}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css')}}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='apple-touch-icon.png')}}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png')}}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='favicon-16x16.png')}}">
+    <link rel="manifest" href="{{ url_for('static', filename='site.webmanifest')}}">
+</head>
+<body>
+    <div class="mobile">
+        <header class="frame-3">
+            <div class="text-wrapper-2">Easy clean</div>
+            <a href="">
+                <img class="free-icon-profile" src="{{ url_for('static', filename='image/free-icon-profile-3135715.png')}}" />
+            </a>
+        </header>
+        <nav class="frame-2">
+        </nav>
+        <div class="group">
+            <div class="rectangle">
+                <div class="logo-button-wrapper">
+                    <!--контент на голубом фоне-->
+                    <div class="wrapper">
+                        <!--Шапка формы регистрации-->
+                        <div class="title">
+                            Вход
+                        </div>
+                        {% if msg %}
+                        <div class="error-message">
+                            {{ msg }}
+                        </div>
+                        {% endif %}
+                        <!--данные основной регистрации-->
+                        <form action="{{ url_for('enter') }}" method="post">
+                            
+                            <!--форма эмейла-->
+                            <div class="field">
+                                <input type="text" name="Login" value="{{ login_value }}" required>
+                                <label class="top-text">Email</label>
+                            </div>
+                            <!--форма пароля-->
+                            <div class="field">
+                                <input type="password" name="Password" required>
+                                <label class="top-text">Пароль</label>
+                            </div>
+                            <!--записи над основной кнопкой-->
+                            <div class="content">
+
+                                <!--кнопка восстонавления пароля-->
+                                <div class="pass-link">
+                                    <a href="{{ url_for('enter_email') }}">Забыли пароль?</a>
+                                </div>
+                            </div>
+                            <!--кнопка далее-->
+                            <div class="pozic">
+                                <button type="submit" class="rectangle-reg">
+                                    <div>Вход</div>
+                                </button>
+                            </div>
+                            <!--кнопка регистрации-->
+                            <div class="signup-link">
+                                <a href="{{ url_for('singin') }}">Регистрация</a>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+               <footer>
+            <div class="frame"></div>
+        </footer>
+    </div>
+    <script>
+        
+    </script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

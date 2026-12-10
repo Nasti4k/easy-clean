@@ -1,0 +1,551 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/globals.css')}}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css')}}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{{ url_for('static', filename='apple-touch-icon.png')}}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{{ url_for('static', filename='favicon-32x32.png')}}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{{ url_for('static', filename='favicon-16x16.png')}}">
+    <link rel="manifest" href="{{ url_for('static', filename='site.webmanifest')}}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.6.0/jquery.min.js"></script>
+    <style>
+        /* Стили для карточек исполнителей */
+        .executor-item.company-executor,
+        .executor-item.search-result {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px;
+            border-bottom: 1px solid #e2e8f0;
+            background-color: white;
+        }
+
+        .executor-info {
+            flex: 1;
+            min-width: 0;
+        }
+
+            .executor-info strong {
+                display: block;
+                font-size: 14px;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+            .executor-info div {
+                font-size: 12px;
+                color: #718096;
+                white-space: nowrap;
+                overflow: hidden;
+                text-overflow: ellipsis;
+            }
+
+        .chat {
+            background: #d1d6e0;
+            color: #0f519b;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 17px;
+            padding: 10px;
+            cursor: pointer;
+        }
+
+        /* Мобильные устройства */
+        @media screen and (max-width: 767px) {
+            .executor-item.company-executor,
+            .executor-item.search-result {
+                flex-direction: column !important;
+                text-align: center;
+            }
+
+                .executor-item.company-executor .executor-info,
+                .executor-item.search-result .executor-info {
+                    width: 100%;
+                    text-align: center;
+                }
+
+                .executor-item.company-executor img,
+                .executor-item.search-result img {
+                    margin: 0 auto;
+                }
+
+                .executor-item.company-executor .remove-executor,
+                .executor-item.company-executor .chat,
+                .executor-item.search-result .add-executor {
+                    display: inline-block;
+                    margin: 5px;
+                }
+        }
+    </style>
+</head>
+<body>
+    <div class="mobile">
+        <header class="frame-3">
+            <div class="text-wrapper-2">Easy clean</div>
+            <a href="{{ url_for('proforg') }}">
+                <img class="free-icon-profile"
+                     src="{{ url_for('static', filename=session.get('company_avatar', 'image/free-icon-profile-3135715.png')) }}"
+                     style="width: 48px; height: 48px; border-radius: 50%; object-fit: cover;">
+            </a>
+        </header>
+        <nav class="frame-2">
+        </nav>
+        <div class="group">
+            <div class="rectangle">
+                <div class="logo-button-wrapper">
+                    <div class="conter-block">
+
+                        <div class="conter">
+                            <div class="wrapper-4">
+                                <div class="form-wrapper-1">
+                                    <div id="executors-container">
+                                        <p class="text-on-task">Исполнители</p>
+                                        <div class="container">
+                                            <div class="search-box">
+                                                <input type="text" id="executor-search" placeholder="Поиск по телефону" />
+                                                <button type="button" id="search-button" class="button-search">Найти</button>
+                                            </div>
+
+                                            <!-- Результаты поиска -->
+                                            
+                                                <div id="search-results" style="display: none;">
+
+                                                    <h4 style="margin:10px;">Найденные исполнители:</h4>
+                                                     <div id="search-results-list"></div>
+                                                </div>
+
+                                                <!-- Список исполнителей компании -->
+
+                                                <div id="company-executors">
+                                                    <div id="executors-list">
+                                                        <!-- Список будет загружен через AJAX -->
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                    </div>
+                                </div>
+                            </div>
+                            <div>
+                                <a href="{{ url_for('addtasks') }}">
+                                    <div class="centr">
+
+                                        <div class="pozic-1">
+                                            <button type="button" class="rectangle-4">
+                                                <div class="text-1">добавить</div>
+                                            </button>
+
+                                        </div>
+
+                                    </div>
+                                </a>
+                                <a href="{{ url_for('arhive') }}">
+                                    <div class="centr">
+                                        <div class="wrap">
+                                            <i class="fa fa-folder-open" aria-hidden="true" style="margin-right: 10px; color: #2d3748;font-size:25px;">
+
+                                            </i>
+                                            <p class="text-wrap">Архив</p>
+
+                                        </div>
+                                    </div>
+                                </a>
+                                <a href="{{ url_for('effect_analiz') }}">
+                                    <div class="centr">
+                                        <div class="wrap">
+                                            
+                                            <i class="fa fa-pie-chart" aria-hidden="true" style="margin-right: 10px; color: #2d3748;font-size:25px;">
+                                                
+                                            </i>
+                                            <p class="text-wrap">анализ эффективности</p>
+
+                                        </div>
+                                    </div>
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="conter">
+
+                            <div class="wrapper-4">
+
+                                <div class="form-wrapper-1">
+
+                                    <p class="text-on-task">Задания</p>
+
+                                    <div id="tasks-container">
+
+                                        {% if tasks %}
+                                       
+                                            {% for task in tasks %}
+                                            <div class="task-item priority-{{ task[3] if task[3] else '3' }}">
+                                                <div class="task-content">
+                                                    <strong>Описание задания:</strong>
+                                                    <div style="margin-bottom: 8px;">{{ task[1] }}</div>
+                                                    <strong>Срок выполнения:</strong>
+                                                    <div>{{ task[2] }}</div>
+                                                    <div class="priority-badge">
+                                                        Приоритет:
+                                                        {% if task[3] == 1 %}
+                                                        <span class="priority-high">Срочное</span>
+                                                        {% elif task[3] == 2 %}
+                                                        <span class="priority-medium">Средней срочности</span>
+                                                        {% else %}
+                                                        <span class="priority-low">Не срочное</span>
+                                                        {% endif %}
+                                                    </div>
+                                                </div>
+                                                <button type="button" class="remove-task1" data-task-id="{{ task[0] }}">
+                                                    удалить
+                                                </button>
+                                            </div>
+                                            {% endfor %}
+                                            {% else %}
+                                            <div class="no-tasks">
+                                                Заданий пока нет
+                                            </div>
+
+                                        
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="conter">
+
+                            <div class="wrapper-4">
+
+                                <div class="form-wrapper">
+                                    <p class="text-on-task">Задания в процессе</p>
+                                    {% if in_progress_tasks %}
+                                    
+                                    {% for task in in_progress_tasks %}
+                                    <div class="task-item in-progress priority-{{ task[4] if task[4] else '3' }}">
+                                        <div class="task-content">
+                                            <strong>Исполнитель:</strong>
+                                            <div style="margin-bottom: 8px;">{{ task[3] }}</div>
+                                            <strong>Описание задания:</strong>
+                                            <div style="margin-bottom: 8px;">{{ task[1] }}</div>
+                                            <strong>Срок выполнения:</strong>
+                                            <div>{{ task[2] }}</div>
+                                            <div class="priority-badge">
+                                                Приоритет:
+                                                {% if task[4] == 1 %}
+                                                <span class="priority-high">Срочное</span>
+                                                {% elif task[4] == 2 %}
+                                                <span class="priority-medium">Средней срочности</span>
+                                                {% else %}
+                                                <span class="priority-low">Не срочное</span>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        <button type="button" class="complete-task" data-progress-id="{{ task[0] }}">
+                                            готово
+                                        </button>
+                                    </div>
+                                    {% endfor %}
+                                    {% else %}
+                                    <div class="no-tasks">
+                                        Нет заданий в процессе
+                                    </div>
+                                    {% endif %}
+
+
+
+                                </div>
+
+
+                                    </div>
+                                </div>
+                        
+
+                    </div>
+                </div>
+        </div>
+    </div>
+    
+        </div>
+    <script>
+        $(document).ready(function () {
+
+            function formatFullName(name) {
+                if (!name) return '';
+
+                const parts = name.trim().split(/\s+/);
+
+                if (parts.length === 1) {
+                    return parts[0];
+                } else if (parts.length === 2) {
+                    return parts[0] + ' ' + parts[1].charAt(0) + '.';
+                } else if (parts.length >= 3) {
+                    return parts[0] + ' ' + parts[1].charAt(0) + '. ' + parts[2].charAt(0) + '.';
+                }
+                return name;
+            }
+
+            function formatPhone(phone) {
+                if (!phone) return '';
+                // Удаляем все кроме цифр
+                const digits = phone.replace(/\D/g, '');
+
+                // Формат: +7 (944) 444-44-44
+                if (digits.length === 11 && digits.startsWith('7')) {
+                    return `+7(${digits.slice(1, 4)})${digits.slice(4, 7)}-${digits.slice(7, 9)}-${digits.slice(9, 11)}`;
+                }
+                // Если номер уже в другом формате, просто возвращаем как есть
+                return phone;
+            }
+            console.log('Document ready - initializing...');
+
+            // Загрузить список исполнителей компании при загрузке страницы
+            loadCompanyExecutors();
+
+            // Поиск исполнителей
+            $('#search-button').click(function () {
+                console.log('Search button clicked');
+                searchExecutors();
+            });
+
+            $('#executor-search').keypress(function (e) {
+                if (e.which == 13) {
+                    console.log('Enter pressed in search');
+                    searchExecutors();
+                }
+            });
+
+            function searchExecutors() {
+                const phoneQuery = $('#executor-search').val().trim();
+                console.log('Searching for:', phoneQuery);
+
+                $.ajax({
+                    url: '{{ url_for("search_executors_route") }}',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({ phone: phoneQuery }),
+                    success: function (executors) {
+                        console.log('Search results:', executors);
+                        displaySearchResults(executors);
+                    },
+                    error: function (xhr, status, error) {
+                        console.error('Search error:', error);
+                        alert('Ошибка при поиске: ' + error);
+                    }
+                });
+            }
+
+            function displaySearchResults(executors) {
+                const resultsList = $('#search-results-list');
+                resultsList.empty();
+
+                if (executors.length === 0) {
+                    resultsList.append('<div class="no-results">Исполнители не найдены</div>');
+                } else {
+                    executors.forEach(executor => {
+                        let avatarPath = executor.avatar ? executor.avatar : 'image/free-icon-profile-3135715.png';
+
+                        const executorItem = $(`
+                <div class="executor-item search-result">
+                    <img src="{{ url_for('static', filename='') }}${escapeHtml(avatarPath)}" 
+                         style="width: 50px; height: 50px; border-radius: 50%; object-fit: cover;"
+                         onerror="this.src='{{ url_for('static', filename='image/free-icon-profile-3135715.png') }}'">
+                    <div class="executor-info">
+                        <strong>${escapeHtml(formatFullName(executor.name))}</strong>
+                        <div>${escapeHtml(formatPhone(executor.phone))}</div>
+                    </div>
+                    <button type="button" class="add-executor" data-executor-id="${executor.executor_id}">
+                        Добавить
+                    </button>
+                </div>
+            `);
+                        resultsList.append(executorItem);
+                    });
+                }
+
+                $('#search-results').show();
+            }
+
+            function loadCompanyExecutors() {
+                console.log('Loading company executors...');
+
+                $.ajax({
+                    url: '{{ url_for("get_company_executors_route") }}',
+                    type: 'GET',
+                    success: function (executors) {
+                        console.log('Company executors loaded:', executors);
+                        displayCompanyExecutors(executors);
+                    },
+                    error: function (xhr, status, error) {
+                        console.error('Error loading company executors:', error);
+                        alert('Ошибка при загрузке списка исполнителей: ' + error);
+                    }
+                });
+            }
+
+            function displayCompanyExecutors(executors) {
+                const executorsList = $('#executors-list');
+                executorsList.empty();
+
+                if (executors.length === 0) {
+                    executorsList.append('<div class="no-executors">В компании пока нет исполнителей</div>');
+                } else {
+                    executors.forEach(executor => {
+                        const executorItem = $(`
+                    <div class="executor-item company-executor">
+                        <img src="{{ url_for('static', filename='') }}${escapeHtml(executor.avatar)}" 
+                             style="width: 50px; height: 50px; border-radius: 50%; object-fit: cover;"
+                             onerror="this.src='{{ url_for('static', filename='image/free-icon-profile-3135715.png') }}'">
+                        <div class="executor-info">
+                            <strong>${escapeHtml(formatFullName(executor.name))}</strong>
+                            <div>${escapeHtml(formatPhone(executor.phone))}</div>
+                        </div>
+                        <button type="button" class="remove-executor" data-executor-id="${executor.executor_id}">Удалить</button>
+                        <a href="{{ url_for("chat") }}?executor_id=${encodeURIComponent(executor.executor_id)}">
+                            <button type="button" class="chat">
+                                <i class="fa fa-comments" aria-hidden="true"></i>
+                            </button>
+                        </a>
+                    </div>
+                `);
+                        executorsList.append(executorItem);
+                    });
+                }
+            }
+            // Обработчик добавления исполнителя
+            $(document).on('click', '.add-executor', function () {
+                const executorId = $(this).data('executor-id');
+                console.log('Adding executor:', executorId);
+
+                $.ajax({
+                    url: '{{ url_for("add_executor") }}',
+                    type: 'POST',
+                    contentType: 'application/json',
+                    data: JSON.stringify({ executor_id: executorId }),
+                    success: function (response) {
+                        console.log('Add executor response:', response);
+                        if (response.success) {
+                            
+                            loadCompanyExecutors();
+                            $('#search-results').hide();
+                            $('#executor-search').val('');
+                        } else {
+                            alert('Ошибка при добавлении исполнителя: ' + (response.error || ''));
+                        }
+                    },
+                    error: function (xhr, status, error) {
+                        console.error('Add executor error:', error);
+                        alert('Ошибка при добавлении исполнителя: ' + error);
+                    }
+                });
+            });
+
+            // Обработчик удаления исполнителя
+            $(document).on('click', '.remove-executor', function () {
+                const executorId = $(this).data('executor-id');
+                console.log('Removing executor:', executorId);
+
+                
+                    $.ajax({
+                        url: '{{ url_for("remove_executor") }}',
+                        type: 'POST',
+                        contentType: 'application/json',
+                        data: JSON.stringify({ executor_id: executorId }),
+                        success: function (response) {
+                            console.log('Remove executor response:', response);
+                            if (response.success) {
+                                
+                                loadCompanyExecutors();
+                            } else {
+                                alert('Ошибка при удалении исполнителя: ' + (response.error || ''));
+                            }
+                        },
+                        error: function (xhr, status, error) {
+                            console.error('Remove executor error:', error);
+                            alert('Ошибка при удалении исполнителя: ' + error);
+                        }
+                    });
+                
+            });
+
+            // Функция для обновления списка заданий
+            function refreshTasks() {
+                $.ajax({
+                    url: '{{ url_for("maincomp") }}',
+                    type: 'GET',
+                    success: function (data) {
+                        location.reload();
+                    }
+                });
+            }
+
+            // Обработчик удаления задания
+            $(document).on('click', '.remove-task1', function () {
+                var taskId = $(this).data('task-id');
+                
+                    $.ajax({
+                        url: '/delete_task/' + taskId,
+                        type: 'DELETE',
+                        success: function (response) {
+                            if (response.success) {
+                                refreshTasks();
+                            } else {
+                                alert('Ошибка при удалении задания');
+                            }
+                        },
+                        error: function () {
+                            alert('Ошибка при удалении задания');
+                        }
+                    });
+                
+            });
+        });
+        // Обработчик завершения задания
+        $(document).on('click', '.complete-task', function () {
+            var progressId = $(this).data('progress-id');
+            
+                $.ajax({
+                    url: '/complete_task/' + progressId,
+                    type: 'POST',
+                    success: function (response) {
+                        if (response.success) {
+                            location.reload();
+                        } else {
+                            alert('Ошибка: ' + response.error);
+                        }
+                    },
+                    error: function () {
+                        alert('Ошибка при завершении задания');
+                    }
+                });
+            
+        });
+        $(document).on('click', '.complete-task-from-company', function () {
+            var progressId = $(this).data('progress-id');
+            
+                $.ajax({
+                    url: '/complete_task_from_company/' + progressId,
+                    type: 'POST',
+                    success: function (response) {
+                        if (response.success) {
+                            alert('Задание отмечено как выполненное');
+                            location.reload();
+                        } else {
+                            alert('Ошибка: ' + response.error);
+                        }
+                    },
+                    error: function () {
+                        alert('Ошибка при завершении задания');
+                    }
+                });
+            
+        });
+        
+    </script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
